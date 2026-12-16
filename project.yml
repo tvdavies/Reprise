@@ -1,0 +1,71 @@
+name: Reprise
+options:
+  deploymentTarget:
+    macOS: '14.0'
+settings:
+  base:
+    DEVELOPMENT_TEAM: 9M8D98G58X
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: '5.0'
+    ENABLE_HARDENED_RUNTIME: YES
+    ENABLE_APP_SANDBOX: YES
+    MARKETING_VERSION: 1.1.0
+    CURRENT_PROJECT_VERSION: 2
+targets:
+  Reprise:
+    type: application
+    platform: macOS
+    sources: [App, Shared, Tests/Receive.swift]
+
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.tvdavies.Reprise
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) REPRISE_HOST"
+      ENABLE_RESOURCE_ACCESS_CAMERA: YES
+    dependencies:
+      - target: Camera
+        embed: true
+        codeSign: false
+    info:
+      path: App/Info.plist
+      properties:
+        LSUIElement: true
+        CFBundleVersion: "2"
+        CFBundleShortVersionString: "1.1"
+        NSCameraUsageDescription: Reprise sends the camera you select to its virtual webcam and keeps recorded loops in memory.
+        NSSystemExtensionUsageDescription: Reprise installs a virtual webcam for video calls.
+    entitlements:
+      path: App/Reprise.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.device.camera: true
+        com.apple.developer.system-extension.install: true
+        com.apple.security.application-groups: ['$(TeamIdentifierPrefix)com.tvdavies.Reprise.Camera']
+  Camera:
+    productName: com.tvdavies.Reprise.Camera
+    type: system-extension
+    platform: macOS
+    sources: [Camera, Shared]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.tvdavies.Reprise.Camera
+      PRODUCT_NAME: com.tvdavies.Reprise.Camera
+      SKIP_INSTALL: YES
+    info:
+      path: Camera/Info.plist
+      properties:
+        CFBundleDisplayName: Reprise Camera
+        CFBundleVersion: "2"
+        CFBundleShortVersionString: "1.1"
+        CFBundlePackageType: SYSX
+        NSSystemExtensionUsageDescription: Makes Reprise available as a webcam in video apps.
+        CMIOExtension:
+          CMIOExtensionMachServiceName: $(TeamIdentifierPrefix)$(PRODUCT_BUNDLE_IDENTIFIER)
+    entitlements:
+      path: Camera/Camera.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.application-groups: ['$(TeamIdentifierPrefix)com.tvdavies.Reprise.Camera']
+schemes:
+  Reprise:
+    build:
+      targets:
+        Reprise: all
